@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>lil visualizer</title>
+    <style>
+        body {
+            background:#000;
+            color:#fff;
+            margin:0;
+            overflow:hidden;
+        }
+        .controls {
+            position:fixed;
+            top:0;
+            left:0;
+            padding:10px;
+            z-index:10;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <input type="file" id="file" accept="audio/*">
+        <button id="play">Play/Pause</button>
+        <span id="msg"></span>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</body>
+</html>

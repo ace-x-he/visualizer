@@ -1,0 +1,65 @@
+const COLS = 129, ROWS = 90, HEIGHT = 5.5, SPIKE = 3
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.Fog(0x000000, 30, 100);
+const camera = new THREE.PerspectiveCamera(65, 1, 0.1, 300);
+
+const pos = new Float32Array(COLS*ROWS*3);
+const col = new Float32Array(COLS*ROWS*3);
+const links = [];
+for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < COLS; c++) {
+        const i = (r*COLS+c)*3;
+        pos.set([(c-64) * 0.5, 0, 20 - r], i*3)
+        if (c < cols - 1) links.push([i, i+1]);
+        if (r < ROWS - 1) links.push([i, i+COLS]);
+    }
+
+const geo = new THREE.BufferGeometry();
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+const lineGeo = geo.clone().setIndex(links);
+lineGeo.setAttribute('position', geo.attributes.position);
+lineGeo.setAttribute('color', geo.attributes.color);
+
+const style = {vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false};
+
+for (const side of [1, -1]) {
+    const plane = new THREE.Group();
+    plane.add(new THREE.Points(geo, new THREE.PointsMaterial({...style, size: .18})),
+              new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({...style, opacity: 0.25})));
+    plane.children.forEach(o => o.frustumCulled = false);
+    plane.scale.y = side;
+    plane.position.y = -6*side;
+    scene.add(plane);
+}
+
+let ctx, analyser, data, src;
+file.onchange = async () => {
+    const f = file.files[0];
+    if (!f) return;
+    if (!ctx) {
+        ctx = new AudioContext();
+        analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
+        analyser.smoothingTimeConstant = 0.6;
+        analyser.maxDecibels = -15;
+        analyser.connect(ctx.destination);
+        data = new Uint8Array(analyser.frequencyBinCount);
+    }
+    ctx.resume();
+    msg.textContent = 'Loading...'
+    try {
+        const buffer = await ctx.decodeAudioData(await f.arrayBuffer());
+        if (src) src.stop();
+        src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(analyser);
+        src.start();
+    } catch (e) {
+        msg.textContent = 'Error loading audio';
+    }
