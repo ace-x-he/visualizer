@@ -13,10 +13,10 @@ const col = new Float32Array(COLS*ROWS*3);
 const links = [];
 for (let r = 0; r < ROWS; r++)
     for (let c = 0; c < COLS; c++) {
-        const i = (r*COLS+c)*3;
+        const i = (r*COLS+c);
         pos.set([(c-64) * 0.5, 0, 20 - r], i*3)
-        if (c < cols - 1) links.push([i, i+1]);
-        if (r < ROWS - 1) links.push([i, i+COLS]);
+        if (c < COLS - 1) links.push(i, i+1);
+        if (r < ROWS - 1) links.push(i, i+COLS);
     }
 
 const geo = new THREE.BufferGeometry();
@@ -72,9 +72,8 @@ let yaw = 0, pitch = 0, dist = 42;
 const el = renderer.domElement;
 el.style.touchAction = 'none';
 el.onpointermove = e => {
-    if (!e.buttons) {
+    if (e.buttons) {
         yaw -= e.movementX * 0.005;
-        pitch = e.movementY * 0.005;
         pitch = Math.max(-1.2, Math.min(1.2, pitch + e.movementY * 0.005));
     }
 };
@@ -96,3 +95,27 @@ function level(band) {
     return v;
 }
 
+function draw() {
+    requestAnimationFrame(draw);
+    if (ctx && ctx.state === 'running') {
+        analyser.getByteFrequencyData(data);
+        for (let i = COLS * ROWS - 1; i >= COLS; i--) pos[i * 3 + 1] = pos [(i - COLS) * 3 + 1];
+        for (let c = 0; c < COLS; c++) {
+            const band = Math.abs( c - 64 );
+            pos[c * 3 + 1] = (level(band) / 255) ** SPIKE * HEIGHT;
+            }
+        }
+    const color = new THREE.Color();
+    const blue = new THREE.Color(0x0055ff), pink = new THREE.Color(0xff1493);
+    for ( let i = 0; i < COLS * ROWS; i++ ) {
+        const h = pos[i * 3 + 1] / HEIGHT;
+        color.copy(blue).lerp(pink, Math.min(1, h * 1.5)).toArray(col, i * 3);
+    }
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.color.needsUpdate = true;
+
+    camera.position.set(dist * Math.sin(yaw) * Math.cos(pitch), dist * Math.sin(pitch), -10 + dist * Math.cos(yaw) * Math.cos(pitch));
+    camera.lookAt(0, 0, -10);
+    renderer.render(scene, camera);
+}
+draw();
