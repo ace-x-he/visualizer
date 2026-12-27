@@ -3,27 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <title>lil visualizer</title>
-    <style>
-        body {
-            background:#000;
-            color:#fff;
-            margin:0;
-            overflow:hidden;
-        }
-        .controls {
-            position:fixed;
-            top:0;
-            left:0;
-            padding:10px;
-            z-index:10;
-        }
     </style>
-</head>
+        <link rel="stylesheet" href="style.css">
+    </style>
+</head> 
 <body>
     <div class="controls">
         <input type="file" id="file" accept="audio/*">
-        <button id="play">Play/Pause</button>
+        <button id="pause">Play/Pause</button>
         <span id="msg"></span>
+    <a class="user" href="https://github.com/ace-x-he" target="_blank">@ace-x-he</a>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

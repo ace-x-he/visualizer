@@ -1,0 +1,39 @@
+body {
+    background:#000;
+    color:#fff;
+    margin:0;
+    overflow:hidden;
+    font-family:sans-serif;
+}
+
+.controls {
+    position:fixed;
+    top:0;
+    left:0;
+    padding:10px;
+    z-index:10;
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    background:#000;
+    border:2px solid #0055ff;
+}
+
+button, input::file-selector-button {
+    background:#000;
+    color:#ff1493;
+    border:1px solid #0055ff;
+    padding:4px 10px;
+    cursor:pointer;
+}
+
+.user {
+    margin-left:auto;
+    font-weight:bold;
+    text-decoration:none;
+    background:linear-gradient(90deg, #0055ff, #ff1493);
+    -webkit-background-clip:text; 
+    background-clip:text;
+    color:transparent;
+}
