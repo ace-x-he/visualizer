@@ -60,6 +60,39 @@ file.onchange = async () => {
         src.buffer = buffer;
         src.connect(analyser);
         src.start();
+        msg.textContent = 'Playing ' + f.name;
     } catch (e) {
-        msg.textContent = 'Error loading audio';
+        msg.textContent = 'Error loading audioBuffer';
     }
+};
+
+pause.onclick = () => ctx && (ctx.state === 'running' ? ctx.suspend() : ctx.resume());
+
+let yaw = 0, pitch = 0, dist = 42;
+const el = renderer.domElement;
+el.style.touchAction = 'none';
+el.onpointermove = e => {
+    if (!e.buttons) {
+        yaw -= e.movementX * 0.005;
+        pitch = e.movementY * 0.005;
+        pitch = Math.max(-1.2, Math.min(1.2, pitch + e.movementY * 0.005));
+    }
+};
+el.onwheel = e => dist = Math.max(10, Math.min(90, dist + e.deltaY * 0.03));
+
+function resize() {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+}
+onresize = resize;
+resize();
+
+function level(band) {
+    const bin = i => 40 * 400 ** (i/65) * analyser.fftSize / ctx.sampleRate;
+    const lo = bin(band), hi = bin(band + 1), n = Math.floor(lo);
+    let v = data[n] + (data[n + 1] - data[n]) * (lo - n);
+    for (let k = n + 1; k <= hi; k++) v = Math.max(v, data[k]);
+    return v;
+}
+
